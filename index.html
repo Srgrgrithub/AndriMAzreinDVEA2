@@ -1,0 +1,634 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Kaw-Kaw!</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #ffffff;
+      color: #111111;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    /* Black header */
+
+    .header {
+      width: 100%;
+      height: 85px;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 45px;
+    }
+
+    .product-name {
+      color: #ffffff;
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: -1.5px;
+      margin: 0;
+    }
+
+    /* Main layout - 75% model, 25% controls */
+
+    .product-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+      gap: 30px;
+      width: 100%;
+      padding: 25px;
+      align-items: start;
+    }
+
+    /* Large model display */
+
+    .model-container {
+      width: 100%;
+      background: #f0f0f0;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    model-viewer {
+      width: 100%;
+      height: calc(100vh - 135px);
+      min-height: 450px;
+      background: linear-gradient(
+        180deg,
+        #e4e4e4,
+        #f7f7f7
+      );
+    }
+
+    /* Right-side controls */
+
+    .controls {
+      padding-top: 100px;
+      padding-right: 10px;
+    }
+
+    .control-section {
+      padding: 25px 0;
+      border-bottom: 1px solid #dddddd;
+    }
+
+    .control-section:first-child {
+      padding-top: 0;
+    }
+
+    .control-section:last-child {
+      border-bottom: none;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0 0 18px;
+    }
+
+    .button-group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    /* Main buttons */
+
+    .control-button {
+      background: #eeeeee;
+      color: #111111;
+      border: 1px solid transparent;
+      border-radius: 40px;
+      padding: 16px 12px;
+      min-height: 58px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s ease;
+      overflow-wrap: anywhere;
+    }
+
+    .control-button:hover {
+      background: #dddddd;
+    }
+
+    .control-button.active {
+      background: #111111;
+      color: white;
+    }
+
+    /* Hotspots */
+
+    .hotspot {
+      background: white;
+      color: #111111;
+      border: 1px solid #cccccc;
+      border-radius: 30px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 2px 8px #00000015;
+      transition: 0.2s ease;
+    }
+
+    .hotspot:hover {
+      background: #111111;
+      color: white;
+    }
+
+    .hotspot:not([data-visible]) {
+      opacity: 0.35;
+    }
+
+    /* Reset button */
+
+    #reset-view {
+      width: 100%;
+      background: #111111;
+      color: white;
+      border: none;
+      border-radius: 40px;
+      padding: 20px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    #reset-view:hover {
+      background: #333333;
+    }
+
+    /* Tablet layout */
+
+    @media (max-width: 1100px) {
+
+      .product-layout {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+        gap: 20px;
+      }
+
+      .controls {
+        padding-top: 50px;
+      }
+
+      .control-button {
+        font-size: 14px;
+        padding: 14px 10px;
+      }
+
+    }
+
+    /* Mobile layout */
+
+    @media (max-width: 800px) {
+
+      .header {
+        height: 70px;
+        padding: 0 25px;
+      }
+
+      .product-name {
+        font-size: 28px;
+      }
+
+      .product-layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 15px;
+      }
+
+      model-viewer {
+        height: 75vh;
+        min-height: 350px;
+      }
+
+      .controls {
+        padding-top: 10px;
+        padding-right: 0;
+      }
+
+      .control-button {
+        padding: 15px 22px;
+        font-size: 16px;
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- Black header -->
+
+  <header class="header">
+    <h1 class="product-name">Kaw-Kaw!</h1>
+  </header>
+
+
+  <div class="product-layout">
+
+    <!-- LEFT SIDE: 3D MODEL -->
+
+    <div class="model-container">
+
+      <model-viewer
+        id="viewer"
+        src="Keyshittings.glb"
+        camera-controls
+        tone-mapping="neutral"
+        poster="poster.png"
+        shadow-intensity="0.86"
+        exposure="1.5"
+        animation-name="Head Bounce"
+        animation-crossfade-duration="0"
+        interpolation-decay="150"
+        camera-orbit="45deg 75deg 105%">
+
+        <!-- Head -->
+
+        <button
+          class="hotspot"
+          slot="hotspot-1"
+          data-position="0.025m 0.18m 0.035m"
+          data-normal="0.5 0 1"
+          onclick="focusPart(
+            '0.025m 0.18m 0.035m',
+            '25deg 80deg 0.20m'
+          )">
+          Head
+        </button>
+
+        <!-- Body -->
+
+        <button
+          class="hotspot"
+          slot="hotspot-3"
+          data-position="0.045m 0.10m 0.025m"
+          data-normal="1 0 0.5"
+          onclick="focusPart(
+            '0.045m 0.10m 0.025m',
+            '45deg 85deg 0.22m'
+          )">
+          Body
+        </button>
+
+        <!-- Screen -->
+
+        <button
+          class="hotspot"
+          slot="hotspot-4"
+          data-position="-0.015m 0.065m 0.05m"
+          data-normal="0 0 1"
+          onclick="focusPart(
+            '-0.015m 0.065m 0.05m',
+            '0deg 90deg 0.15m'
+          )">
+          Screen
+        </button>
+
+        <!-- Buttons -->
+
+        <button
+          class="hotspot"
+          slot="hotspot-5"
+          data-position="0.025m 0.045m 0.05m"
+          data-normal="0 0 1"
+          onclick="focusPart(
+            '0.025m 0.045m 0.05m',
+            '15deg 80deg 0.15m'
+          )">
+          Buttons
+        </button>
+
+      </model-viewer>
+
+    </div>
+
+
+    <!-- RIGHT SIDE: CONTROLS -->
+
+    <div class="controls">
+
+      <!-- Camera views -->
+
+      <div class="control-section">
+
+        <h2 class="section-title">View</h2>
+
+        <div class="button-group">
+
+          <button
+            class="control-button view-button"
+            onclick="changeView(
+              '0deg 90deg 105%', this
+            )">
+            Front
+          </button>
+
+          <button
+            class="control-button view-button"
+            onclick="changeView(
+              '90deg 90deg 105%', this
+            )">
+            Side
+          </button>
+
+          <button
+            class="control-button view-button"
+            onclick="changeView(
+              '180deg 90deg 105%', this
+            )">
+            Back
+          </button>
+
+          <button
+            class="control-button view-button"
+            onclick="changeView(
+              '45deg 75deg 105%', this
+            )">
+            3/4 Perspective
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- Material variants -->
+
+      <div class="control-section" id="material-section">
+
+        <h2 class="section-title">Material</h2>
+
+        <div
+          class="button-group"
+          id="material-buttons">
+        </div>
+
+      </div>
+
+
+      <!-- Animations -->
+
+      <div class="control-section" id="animation-section">
+
+        <h2 class="section-title">Animation</h2>
+
+        <div
+          class="button-group"
+          id="animation-buttons">
+        </div>
+
+      </div>
+
+
+      <!-- Reset view -->
+
+      <div class="control-section">
+
+        <button
+          id="reset-view"
+          onclick="resetView()">
+          Reset View
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <script>
+
+    const viewer = document.getElementById("viewer");
+
+    let originalOrbit;
+    let originalTarget;
+    let originalFov;
+
+
+    viewer.addEventListener("load", () => {
+
+      // Save original camera position
+
+      const orbit = viewer.getCameraOrbit();
+      const target = viewer.getCameraTarget();
+
+      originalOrbit =
+        `${orbit.theta}rad ${orbit.phi}rad ${orbit.radius}m`;
+
+      originalTarget =
+        `${target.x}m ${target.y}m ${target.z}m`;
+
+      originalFov =
+        viewer.getFieldOfView() + "deg";
+
+
+      // Detect animations
+
+      const animations = viewer.availableAnimations;
+
+      const animationContainer =
+        document.getElementById("animation-buttons");
+
+      animationContainer.innerHTML = "";
+
+      document.getElementById("animation-section").hidden =
+        animations.length === 0;
+
+      animations.forEach((animation) => {
+
+        const button = document.createElement("button");
+
+        button.className =
+          "control-button animation-button";
+
+        button.textContent = animation;
+
+        button.onclick = () => {
+          playAnimation(animation, button);
+        };
+
+        animationContainer.appendChild(button);
+
+      });
+
+
+      // Detect material variants
+
+      const variants = viewer.availableVariants;
+
+      const materialContainer =
+        document.getElementById("material-buttons");
+
+      materialContainer.innerHTML = "";
+
+      document.getElementById("material-section").hidden =
+        variants.length === 0;
+
+      if (variants.length > 0) {
+
+        const defaultButton =
+          document.createElement("button");
+
+        defaultButton.className =
+          "control-button material-button active";
+
+        defaultButton.textContent = "Default";
+
+        defaultButton.onclick = () => {
+          changeMaterial(null, defaultButton);
+        };
+
+        materialContainer.appendChild(defaultButton);
+
+
+        variants.forEach((variant) => {
+
+          const button = document.createElement("button");
+
+          button.className =
+            "control-button material-button";
+
+          button.textContent = variant;
+
+          button.onclick = () => {
+            changeMaterial(variant, button);
+          };
+
+          materialContainer.appendChild(button);
+
+        });
+
+      }
+
+    });
+
+
+    // Highlight selected button
+
+    function highlightButton(className, selectedButton) {
+
+      document.querySelectorAll(className)
+        .forEach((button) => {
+          button.classList.remove("active");
+        });
+
+      if (selectedButton) {
+        selectedButton.classList.add("active");
+      }
+
+    }
+
+
+    // Zoom into hotspot
+
+    function focusPart(target, orbit) {
+
+      viewer.cameraTarget = target;
+      viewer.cameraOrbit = orbit;
+      viewer.fieldOfView = "25deg";
+
+      highlightButton(".view-button", null);
+
+    }
+
+
+    // Change camera view
+
+    function changeView(orbit, button) {
+
+      viewer.cameraTarget =
+        originalTarget || "auto auto auto";
+
+      viewer.cameraOrbit = orbit;
+
+      viewer.fieldOfView =
+        originalFov || "auto";
+
+      highlightButton(".view-button", button);
+
+    }
+
+
+    // Reset camera
+
+    function resetView() {
+
+      viewer.cameraTarget =
+        originalTarget || "auto auto auto";
+
+      viewer.cameraOrbit =
+        originalOrbit || "45deg 75deg 105%";
+
+      viewer.fieldOfView =
+        originalFov || "auto";
+
+      highlightButton(".view-button", null);
+
+    }
+
+
+    // Play selected animation
+
+    function playAnimation(animationName, button) {
+
+      viewer.pause();
+
+      viewer.animationName = animationName;
+
+      viewer.currentTime = 0;
+
+      viewer.play({
+        repetitions: 1,
+        pingpong: false
+      });
+
+      highlightButton(".animation-button", button);
+
+    }
+
+
+    // Remove highlight when animation finishes
+
+    viewer.addEventListener("finished", () => {
+
+      highlightButton(".animation-button", null);
+
+    });
+
+
+    // Change material
+
+    function changeMaterial(variantName, button) {
+
+      viewer.variantName = variantName;
+
+      highlightButton(".material-button", button);
+
+    }
+
+  </script>
+
+
+  <script
+    type="module"
+    src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js">
+  </script>
+
+</body>
+</html>
